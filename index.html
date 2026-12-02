@@ -724,7 +724,7 @@ footer p+p{margin-top:10px}
   if(qs){document.querySelectorAll('a[href*="pay.cakto"]').forEach(function(a){a.href+= (a.href.indexOf('?')>-1?'&':'?')+qs})}
 
   // pixel: checkout clicks
-  document.querySelectorAll('a[href*="pay.cakto"]').forEach(function(a){a.addEventListener('click',function(){try{fbq('track','InitiateCheckout')}catch(e){}})});
+  document.querySelectorAll('a[href*="pay.cakto"]').forEach(function(a){a.addEventListener('click',function(){try{fbq('trackCustom','CliqueCheckout')}catch(e){}})});
   // aviso de saída: só 1 vez, nunca para quem já pagou (obrigado.html grava mnv_paid)
   (function(){
     var xo=document.getElementById('xo');if(!xo||!WA)return;
@@ -764,6 +764,20 @@ footer p+p{margin-top:10px}
     });
   })();
 })();
+</script>
+<script>
+// guarda o fbclid da 1a visita (7 dias) e devolve aos links da Cakto quando a pessoa volta sem clicar no anuncio
+(function(){try{
+  var K='fbclid_1a',D=7*864e5,now=Date.now(),f=new URLSearchParams(location.search).get('fbclid');
+  if(f){localStorage.setItem(K,JSON.stringify({v:f,t:now}))}
+  else{var s=JSON.parse(localStorage.getItem(K)||'null');if(s&&now-s.t<D)f=s.v;
+    if(!f){var m=document.cookie.match(/(?:^|; )_fbc=fb\.\d+\.(\d+)\.([^;]+)/);if(m&&now-(+m[1])<D)f=decodeURIComponent(m[2])}}
+  if(!f)return;
+  function fix(a){try{var u=new URL(a.href);if(!u.searchParams.get('fbclid')){u.searchParams.set('fbclid',f);a.href=u.toString()}}catch(e){}}
+  function all(){document.querySelectorAll('a[href*="pay.cakto.com.br"]').forEach(fix)}
+  all();setTimeout(all,1500);setTimeout(all,4000);
+  document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href*="pay.cakto.com.br"]');if(a)fix(a)},true);
+}catch(e){}})();
 </script>
 </body>
 </html>
